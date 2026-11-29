@@ -3,9 +3,19 @@
 \setmainfont{TeX Gyre Termes}
 \usepackage[english]{babel}
 \usepackage{tabularx}
-\geometry{margin=22mm,bottom=25mm}
-\setlength{\emergencystretch}{2em}
+\usepackage{needspace}
+\geometry{margin=18mm,bottom=20mm}
+\setlength{\emergencystretch}{3em}
 \raggedbottom
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{0pt}
+\captionsetup{skip=4pt}
+\setcounter{tocdepth}{2}
+\titlespacing*{\section}{0pt}{1.6ex plus 1pt minus 1pt}{2pt}
+\titlespacing*{\subsection}{0pt}{1.2ex plus 1pt minus 1pt}{1pt}
 \setcounter{topnumber}{2}
 \setcounter{bottomnumber}{2}
 \setcounter{totalnumber}{4}
@@ -23,12 +33,23 @@
 \organization{Business analytics}
 \leadauthor{France / 2024--2025 prices}
 \theday{5 November 2026}
-\renewcommand{\abstractname}{Executive brief}
-\AtBeginDocument{\renewcommand{\abstractname}{Executive brief}}
+\renewcommand{\abstractname}{Executive summary}
+\AtBeginDocument{\renewcommand{\abstractname}{Executive summary}}
 \begin{abstract}
-Consumers need a practical way to compare price, nutrition and environmental performance within the foods they already buy. Across 598 packaged products in four categories, price is an inconsistent guide to either score. Breakfast cereals and dark chocolate show modest favourable price--score associations; biscuits and juices show almost none. Among 583 products with both grades, 562 have a lower-price candidate with neither grade worse. The business opportunity is a transparent category-specific shortlist, followed by a product comparison that explains composition and historical price context. This report translates the executed exploratory analysis into that decision workflow and a local English-language Shiny application.
+\textbf{Project background.} When shoppers compare similar packaged foods, they see the total package price, while package size, nutrient composition and environmental grades vary. This project examines biscuits, breakfast cereals, dark chocolate and fruit juice sold in France. It asks whether higher unit prices within each category tend to accompany better nutrition and environmental scores, and whether shoppers can find lower-priced options with grades at least as good on both measures.
+
+\textbf{Why the study matters.} Putting unit prices, grades and individual nutrients together can help shoppers shortlist products within budget and understand how two products differ. It also gives retailers and suppliers a way to benchmark comparable products on price and attributes. The Shiny dashboard lets users filter by budget and grades and view package sizes, nutrient composition and historical price observations side by side.
+
+\textbf{Methods.} We matched euro-denominated price observations from Open Prices for France in 2024--2025 to Open Food Facts product records retrieved in November 2026 by barcode. We randomly selected 150 products per category from candidates with regular-price observations and convertible package sizes. Of the 600 selected products, 598 passed the final package-size checks and entered the main analysis. Each product's representative price was the median of its valid non-discounted unit prices after deduplication, measured in euros per kilogram for solid foods and euros per litre for juice. We used R for within-category exploratory analysis, applying Spearman rank correlations to describe how prices related to Nutri-Score 2023 scores, environmental scores and individual nutrients. We identified candidates within each category with a strictly lower unit price and grades at least as good on both measures.
+
+\textbf{Main findings.} The relationship between price and overall scores varied by category. Unit prices were almost uncorrelated with nutrition and environmental scores for biscuits and juice. Higher-priced breakfast cereals and dark chocolate tended to score better on both measures. Dark chocolate showed a nutritional trade-off: unit price was negatively correlated with sugar content ($\rho$ = −0.456) and positively correlated with saturated fat content ($\rho$ = 0.401). Of 583 products with price and both grades available, 562 (96.4\%) had at least one same-category candidate with a lower unit price and grades at least as good on both measures.
+
+\textbf{Limitations.} The sample covers four packaged-food categories in France, and store coverage depends on contributed prices. Of the products in the main sample, 291 had only one valid regular-price observation. Prices and product records also come from different time periods. The correlations describe relationships within the sample, and the candidate share depends on which products are included and how the grades are grouped. Assessing whether shoppers can substitute products and how much they can save requires checking intended uses, current prices and stock, as well as testing the dashboard with users.
+
+\textbf{Data and results sources.} Prices and product records are from Open Prices and Open Food Facts. The source manifest identifies the price snapshot. The project data description covers the sample, package sizes and representative prices. The analysis uses the Step 4 results after the restoration of 16 environmental F grades. The related slides and the interactive dashboard are published on the project page:
+
+\url{https://tangzy0121.github.io/Food-Prices-Nutrition-and-Environmental-Impact/}.
 \end{abstract}
-\keywords{consumer choice, unit price, nutrition, environmental grades, Shiny}
 \begin{document}
 \begin{titlepage}
 \thispagestyle{empty}
@@ -45,167 +66,168 @@ Consumers need a practical way to compare price, nutrition and environmental per
     \vspace{3mm}
     {\small 5 November 2026\quad\textbullet\quad R for Data Science\par}
   };
-  \node[anchor=south west,inner sep=0,text width=165mm] at ([xshift=23mm,yshift=12mm]current page.south west) {\scriptsize\sffamily\color{taucolor}Food Prices, Nutrition and Environmental Impact project\quad |\quad AI-generated editorial illustration};
 \end{tikzpicture}
 \null
 \end{titlepage}
 \setcounter{page}{1}
 \maketitle\thispagestyle{firststyle}
-\section{Decision and value proposition}
-\begin{tauenv}
-\textbf{Recommendation.} Build a comparison aid around three actions: choose a food category, filter a budget-compatible shortlist, and inspect two products side by side. Use unit prices and ordered grades together; show sugar, saturated fat and fibre when explaining a particular choice.
-\end{tauenv}
-The primary user is a consumer comparing similar packaged foods. The immediate benefit is reduced comparison effort: prices are normalised, grading systems appear together, and price-record coverage is visible at the point of choice. A retailer or comparison-service operator could explore the same workflow as a discovery feature, after validating current availability and prices.
+\clearpage
+\thispagestyle{empty}
+\definecolor{teamink}{HTML}{1B2430}
+\definecolor{teammuted}{HTML}{5C6B73}
+\newcommand{\leadcard}[3]{%
+  \begin{minipage}[c]{82mm}
+    \includegraphics[width=22mm]{assets/avatars/#1.png}\hspace{3mm}%
+    \begin{minipage}[c]{56mm}\raggedright
+      {\sffamily\bfseries\large\color{teamink} #2}\\[1.2mm]
+      {\sffamily\small\color{teammuted} #3}
+    \end{minipage}
+  \end{minipage}%
+}
+\vspace*{4mm}
+{\fontsize{28}{32}\selectfont\sffamily\bfseries\color{taucolor} Group member contributions\par}
+\vspace{3mm}
+{\large\sffamily\color{teammuted} Everyone joined every part. One member led each part.\par}
+\vspace{6mm}
+\begin{center}\small
+\begin{tabular}{@{}l p{96mm}@{}}
+\toprule
+Leading author & Part \\
+\midrule
+Tang Zhengyu & Exploratory data analysis \\
+Chen Haozhe & Data cleaning and dashboard styling \\
+Zheng Bowen & Shiny dashboard development \\
+Liu Weidong & Presentation slide design \\
+Zeng Cheng & Topic selection, data collection and presentation script \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{10mm}
+\noindent
+\leadcard{tang-zhengyu}{Tang Zhengyu}{Exploratory data analysis}
+\hspace{6mm}
+\leadcard{chen-haozhe}{Chen Haozhe}{Data cleaning and dashboard styling}
+\vspace{11mm}
+\noindent
+\leadcard{zheng-bowen}{Zheng Bowen}{Shiny dashboard development}
+\hspace{6mm}
+\leadcard{liu-weidong}{Liu Weidong}{Presentation slide design}
+\vspace{11mm}
+\noindent
+\leadcard{zeng-cheng}{Zeng Cheng}{Topic selection, data collection and presentation script}
+\clearpage
+\tableofcontents
+\thispagestyle{empty}
+\clearpage
 
-\textbf{What the analysis changes.} A premium-price badge would add little information for biscuits or juices in this sample. For cereals and dark chocolate, a tendency toward better scores exists, but individual comparisons remain useful. In dark chocolate, higher prices also align with lower sugar and higher saturated fat, making composition a necessary part of the explanation.
+\section{Industry context and research questions}
+\subsection{Industry background}
+As society pays more attention to food nutrition and environmentally friendly production, consumers' buying behaviour is increasingly influenced by relevant food labels, and their willingness to monitor how companies operate is also growing.
 
-\textbf{Value to validate.} Historical price gaps identify comparison opportunities. Revenue uplift, realised household savings, conversion and willingness to use the tool require user testing and current transaction evidence. The proposed pilot measures task completion, time to a suitable shortlist, understanding of units, and checking of offer dates.
+Earlier work sets the three dimensions for joint assessment: environmental impact, nutritional quality and price. Masset et al.\ (2014) compared all three at food level; Bai et al.\ (2025) examined costs and emissions of healthy diet baskets. These different scales highlight the need to define the comparison before interpreting lower prices or better performance.
 
-\subsection{What the displayed numbers mean}
-The application separates a price benchmark, product attributes, sample coverage and descriptive relationships. Table~\ref{tab:meaning} connects each measure to the decision it can support.
-\begin{table}[!ht]\centering\small
-\begin{tabularx}{\linewidth}{p{.2\linewidth}XX}\toprule
-Displayed measure & Meaning & Practical use \\\midrule
-Median unit price & Middle product price in the selected category; each product price is itself a median regular offer & Set a same-category budget or benchmark a product's observed retail positioning \\
-Nutrition / environment grade & Ordered summaries of different product attributes, with separate directions and coverage & Compare the attributes behind a price; inspect composition when grades hide differences \\
-Spearman $\rho$ and $n$ & Direction and strength of rank association across $n$ complete products & Decide whether price is an informative signal in this category; it is not a probability or a percentage improvement \\
-Candidate share / pair gap & Products with a strictly cheaper, no-worse-grade option / price gap for two recorded medians & Build a comparison list, then check product suitability and current offers \\
-Offer count and dates & Amount and timing of price evidence & Prioritise price checks, particularly for a single old observation \\\bottomrule
-\end{tabularx}
-\caption{Read the measure before acting on it. Category overviews use all category products; live chart explanations use the current filtered sample.}\label{tab:meaning}
-\end{table}
+The review brings together eight studies on price and nutrition, price and environmental impact, functional units, and multidimensional trade-offs. It develops an analytical framework for packaged foods with French, euro-denominated price observations from 2024--2025. Its purpose is to establish research questions, candidate measures and priorities for subsequent data checks.
 
-\section{Industry background: the comparison gap}
-\begin{figure}[!htbp]\centering
-\includegraphics[width=\linewidth]{assets/shopping-decision.png}
-\caption{The decision context: choosing between similar packaged foods. AI-generated editorial illustration; the packaging does not depict sampled barcodes.}
-\end{figure}
-\subsection{One shelf, several competing signals}
-For a shopper choosing between two cereal products, the shelf price answers only part of the question. Pack sizes can differ; nutrition and environmental grades express different attributes; and a cheaper item may have a different recipe. A useful comparison starts by putting like products on a common unit-price basis, then makes those attributes visible together.
+\subsection{Research questions}
+\begin{enumerate}
+\item \textbf{Price and nutrition.} Within a food category, how does a product's representative unit price relate to its nutritional grade and selected nutrient quantities per 100\,g/ml?
+\item \textbf{Price and environmental impact.} How does unit price relate to environmental grade within a category? In subsets with valid food-category matching and sufficient environmental variation, what relationship appears between price and estimated carbon emissions?
+\item \textbf{Joint performance and trade-offs.} Which comparable products occupy relatively favourable positions across price, nutrition and environmental dimensions? How do these patterns vary by category, price denominator and discount status?
+\end{enumerate}
 
-Our four categories represent familiar comparison tasks: choosing biscuits for a snack, cereals for breakfast, dark chocolate and bottled fruit juice. Their units and grade distributions differ. The application therefore begins with a category, carries its price unit through the whole interaction, and keeps composition beside the two composite grades.
+\section{Science background and literature synthesis}
+\subsection{Price and nutrition within and across categories}
+Using UK data from 2013--2023, Hoenink et al.\ (2024) found that healthier foods cost more per 100\,kcal. In the international study by Martinez et al.\ (2025), within-group price--nutrition relationships varied across food groups, price ranges and nutritional attributes. Together, these findings make the analytical scale and price denominator central to interpretation.
 
-\begin{samepage}
-\begin{tauenv}
-\textbf{The business question.} Can a consumer find a lower-price option worth inspecting, understand what changes in its nutrition and environmental profile, and judge the quality of the price evidence? The proposed service creates value by making that sequence quicker and easier to explain.
-\end{tauenv}
-\end{samepage}
-\subsection{A discovery service to validate}
-The immediate deliverable is a transparent decision aid built from the recorded sample. A retailer, consumer organisation or comparison service could test whether the workflow reduces search time and improves comprehension. The pilot in this report specifies how to measure that benefit before making claims about conversion, customer savings or revenue. The images provide context; all numerical findings come from the executed R analysis.
+The project should therefore begin with foods serving similar purposes. Category-level price and nutrition distributions can provide context before examining relationships within categories. Nutritional measures should have complementary roles: overall grades provide an overview, while individual nutrients help explain product differences. Sugars, salt, saturated fat, protein and fibre are candidates; their eventual inclusion depends on their meaning and coverage. Individual nutrient levels will be interpreted in their food-category context.
 
-\section{Evidence base and analytical design}
-The study links French Open Prices observations in EUR from 2024--2025 to Open Food Facts product information retrieved on 2 November 2026. A fixed seed selected 150 products in each of four categories. Specification checks excluded two products from primary comparison, leaving 598 products. The linked price table contains 1,541 observations for the selected products; representative prices use valid regular offers after duplicate-combination handling.
-\begin{table}[!ht]\centering\small
-\caption{Primary sample and coverage. Medians are historical unit prices.}
-\input{generated/category.tex}
-\end{table}
-\textbf{Price construction.} The representative price is the median valid regular unit offer for each barcode. Solids use EUR/kg, juices EUR/L. The same units carry through the report and application. Across the primary sample, 291 products have just one regular offer; the comparison page therefore includes offer counts, stores and first/last dates.
+\subsection{Price and environmental impact}
+Martinez et al.\ (2025) found larger carbon and water footprints among more expensive foods within most groups studied. In a preprint using Swedish supermarket products, Nakavachara et al.\ (2025) found no overall positive green premium after controlling for package size, nutritional attributes and fixed effects; some groups showed an inverse relationship.
 
-\textbf{Scores and coverage.} Nutri-Score uses the 2023 algorithm, with A--E grades and a numerical score for which lower is better. Environmental grades run A+, A, B, C, D, E, F; higher numerical scores are better. Sixteen F grades omitted by the previous cleaning rule were restored from the original saved responses, using the French grade and score together. Coverage is now 596 environmental grades and 583 joint price/grade observations. Frozen inputs remain unchanged.
+The project will consequently treat price--environment relationships as open questions, examining direction, distributions and exceptions separately by category. Package size, discounts, stores and observation dates will be retained to distinguish product characteristics from price-observation conditions. EDA will initially emphasize grouped distributions and associations. Any subsequent modelling will depend on the data structure and the scope of the course project.
 
-\textbf{Three questions.} (1) How does price relate to nutrition within each category? (2) How does it relate to environmental performance? (3) Which lower-price products have neither grade worse? Spearman correlations describe within-category numerical associations, while the third question uses an explicit ordinal comparison rule.
+\subsection{Price denominators and functional units}
+Masset et al.\ (2015) compared 100\,g and 100\,kcal functional units and found that the choice changed the relationships between nutrition, prices and emissions, as well as the foods identified as favourable. The unit should therefore match the research context.
 
-The literature motivates this design. Functional units can change apparent food sustainability relationships \cite{masset2015}; cross-country prices and food profiles motivate separate nutrition and environmental questions \cite{martinez2025}. Product-level nutrition and environmental work supports showing both dimensions and their exceptions \cite{clark2022}. The project's existing eight-source review supplies the broader context, including food-level sustainability, price trends, green premiums, discount coverage and diet-level costs \cite{masset2014,hoenink2024,nakavachara2025,desiderio2026,bai2025}.
+For comparisons of similar retail products, the proposed starting point is EUR/kg for mass-based products and EUR/L for volume-based products, analysed separately. Nutrient quantities will use the corresponding 100\,g or 100\,ml basis. For comparable products with complete, positive energy values, price per 100\,kcal can provide a sensitivity analysis, with any change in sample composition reported alongside it. Environmental quantities will retain their documented functional unit, food state, system boundary and method version.
 
-\section{Finding 1: price carries different information by category}
-\begin{table}[!ht]\centering\scriptsize
-\caption{Within-category Spearman correlations, each with its own available sample.}
-\input{generated/associations.tex}
-\end{table}
-Negative price--nutrition correlations align with better numerical nutrition scores at higher prices; positive price--environment correlations align with better environmental scores. Breakfast cereals and dark chocolate show these favourable directions, with modest coefficients. Biscuits and fruit juices are close to zero on both dimensions. These results support category-specific comparisons.
-\begin{figure}[!htbp]\centering
-\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{../outputs/step4/figures/03_price_nutrition.png}
-\caption{Historical unit-price distributions by nutrition grade within each category. Grades run from A (best) to E. Executed Step 4 output.}\label{fig:nutrition}
-\end{figure}
-\textbf{Decision implication.} Set the category before presenting budgets or scores. Figure~\ref{fig:nutrition} shows how prices vary within each nutrition grade. Avoid a single cross-category price ranking: the price ranges, units and nutrition composition differ. In biscuits and juices, users gain more from inspecting the actual score and formulation than from relying on a price tier.
+\subsection{Nutrition and environmental}
+Clark et al.\ (2022) found frequent alignment between nutritional and environmental performance in UK and Irish products, alongside exceptions. In a Danish near-expiry promotion study, Desiderio et al.\ (2026) linked products to Open Food Facts scores, with validated nutritional and environmental grades covering 72 and 66 products respectively. Matching coverage is therefore an important part of the analytical design.
 
-\section{Finding 2: composition explains a meaningful trade-off}
-Dark chocolate illustrates why a composite grade should lead into a composition view. Its price--sugar correlation is $\rho=-0.456$, while price--saturated-fat is $\rho=0.401$. A higher-price item may align with less sugar and more saturated fat at the same time. Fibre supplies another useful comparison field. Nutrition grades in this category are restricted to D and E, so the ingredient-level measures add detail that the grade alone compresses.
-\begin{figure}[!htbp]\centering
-\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{../outputs/step4/figures/04_price_sugars.png}
-\caption{Price and sugar content. Solids use grams per 100 g; juices use grams per 100 ml. Each view uses the available numerical fields.}\label{fig:sugar}
-\end{figure}
-\textbf{Decision implication.} Figure~\ref{fig:sugar} motivates checking composition in the side-by-side view: sugar, saturated fat and fibre appear with their units, alongside price, grade and package size. The user can then examine which attributes differ between two candidate products. No weighting formula combines these preferences into a single invented value score.
+The proposed approach is to examine joint distributions of price, nutritional grades, environmental grades and selected numerical measures within categories. Each view will report its own number of distinct products and field coverage, rather than requiring every product to have all candidate measures at the outset. Later screening of favourable options could compare within-category median rules or clearly defined multidimensional dominance. The chosen rule should accompany the visualization.
 
-\section{Finding 3: environmental comparisons also need context}
-The price--environment coefficients are 0.307 for cereals and 0.243 for dark chocolate, versus 0.030 for biscuits and 0.035 for juices. The application places ordered environmental grades on the vertical axis and uses nutrition grade as colour, allowing price and both grading systems to be inspected together.
-\begin{figure}[!htbp]\centering
-\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{../outputs/step4/figures/05_price_environment.png}
-\caption{Historical unit-price distributions by environmental grade. Grades run from A+ (best) to F. The corrected F grades are included.}\label{fig:environment}
-\end{figure}
-\textbf{Separate carbon reference information.} AGRIBALYSE 3.2 estimates are available for 594 primary-sample products. These map to standard reference foods: the 150 cereals share only four distinct carbon values. Reference-level carbon summaries therefore belong in a methods view, rather than a brand-level league table. The carbon unit remains kg CO$_2$e/kg food, including for the juice reference estimates.
+\section{Exploratory data analysis}
+\subsection{Data and methods sources}
+Open Prices, fixed revision 3d4e029340f3a5128f84913ab1ee5197399518c2, \url{https://huggingface.co/datasets/openfoodfacts/open-prices}; Open Food Facts, \url{https://world.openfoodfacts.org}; environmental grade order, \url{https://openfoodfacts.github.io/openfoodfacts-server/dev/ref-perl-pod/ProductOpener/Attributes.html}. Full request, licence and source manifests are retained in the project data documentation. Literature reading coverage is recorded in the existing review: Masset (2014) and Bai (2025) were abstract-level inputs.
 
-\section{Finding 4: a shortlist can expose comparison opportunities}
-For each jointly covered product, the rule searches within its category for a strictly lower representative unit price and nutrition and environmental grades that are each no worse. Grade ranks encode order alone. A product is non-dominated under this rule when no candidate satisfies all three conditions.
-\begin{table}[!ht]\centering\small
-\caption{Lower-price candidates under the explicit two-grade comparison rule.}
-\input{generated/joint.tex}
-\end{table}
-Overall, 562 of 583 products have a candidate under this rule; 21 are non-dominated. The high shares reflect coarse grades and the number of available products. This is a way to reduce a search set before checking suitability.
+\subsection{Data cleaning and integration}
+During the EDA process, we first compiled and did a basic cleanup of the various downloaded data in Excel. By using information like nationality and the year of the data, we quickly removed about two-thirds of the data, and then did further cleaning based on parameters like product categories. As shown in the figure, we quickly reduced 330,000 rows of data down to 3,000. In the end, we randomly selected 150 valid entries from each of four product categories, totalling 600 pieces of data for our study. On this basis, we assigned corresponding nutrition and environmental rating parameters based on the nutritional content, nutrition scores and carbon emissions in the source data, making it easier for our subsequent research. In the end, we retained the five parameters shown in the figure.
 
-\subsection{Worked example: a biscuit comparison}
-Product A is \textit{Galettes bretonnes pur beurre}; candidate B is \textit{Petit beurre 200g}. They satisfy the formal comparison rule and illustrate why recipe and packaging still need review.
-\begin{table}[!ht]\centering\small
-\caption{A reproducible pair from the executed comparison-candidates table.}
-\input{generated/example.tex}
-\end{table}
-The historical unit-price gap is EUR 3.36/kg, or 45.7\% of A's representative price. Both have nutrition grade E, while the environmental grade moves from C to B. This percentage describes the two recorded median unit prices. The Shiny comparison adds package, composition, dates, stores and offer counts before a user decides whether these products fit the same use.
+\begin{center}
+\includegraphics[width=\linewidth]{assets/figures/pipeline-flow.png}
+\end{center}
 
-\textbf{Product action.} Show a short list of lower-price candidates for the selected product A. Retain a manual second-product choice so users can inspect other trade-offs, including cases where a better score requires a higher price.
+\begin{center}
+\includegraphics[width=0.95\linewidth]{assets/figures/validate-inputs.png}
+\end{center}
 
-\section{Who can act on the findings?}
-\textbf{Consumers: choose which products to inspect.} Use the category median to orient a budget, filter the shortlist and compare composition rather than treating a premium price as a quality label. In the biscuit example, the EUR 3.36/kg historical gap identifies a concrete comparison task: check whether the recipes and pack sizes fit the same use and verify current prices. The intended benefit is less search effort and a clearer explanation of the choice.
+\subsection{Price and nutrition level analysis}
+After finishing the data filtering, we first made box plots to look at the possible correlation between price and nutrition, and added charts showing the correlation and significance. From the charts, some outliers stand out against the centre of the box plots, and the relationship between price and nutrition levels is not the one a shopper would expect.
 
-\textbf{Suppliers: benchmark retail positioning and product attributes.} Select a category and locate a product against its observed retail-price distribution and comparable grades. Lower-price, no-worse-grade candidates flag products to study when reviewing a premium position or a reformulation brief. For dark chocolate, the opposing sugar and saturated-fat relationships give a specific reason to evaluate both attributes rather than advertise one measure alone. These are retail comparison benchmarks; a supplier should add its current prices, costs, availability and customer evidence before changing a commercial offer.
+Looking at the box plot distributions, fruit juice has no product in the highest health grade and biscuits have only one, and there is a noticeable price inversion. The highest-nutrition products are very expensive, while the median price of A-grade products is even lower than that of B-grade products. We suspect this might be due to the lemon market theory: consumers are only willing to pay a premium for the widely recognized best products, while they only pay an average price for other products, causing second-tier products without reputation to be cheaper than third-tier products with better marketing. This counterintuitive situation could provide useful insights for consumers planning their product purchases.
 
-\begin{table}[!ht]\centering\small
-\begin{tabularx}{\linewidth}{p{.23\linewidth}XX}\toprule
-Finding & Consumer action & Supplier action \\\midrule
-Biscuits / juice: near-zero price--score association & Read grades directly when comparing a higher price & Check which attribute actually supports a premium claim \\
-Chocolate: less sugar and more saturated fat at higher prices & Compare both nutrients for the intended use & Build a multi-attribute product or formulation comparison \\
-562 / 583 have a cheaper no-worse-grade candidate & Inspect a shortlist of possible substitutes & Identify retail-positioning benchmarks and comparison gaps \\
-291 / 598 have one regular offer & Check current offers before relying on the gap & Refresh weak price observations before competitor benchmarking \\\bottomrule
-\end{tabularx}
-\caption{Observed findings translated into reviewable decisions for two audiences.}
-\end{table}
-\textbf{How to establish business value.} For consumers, test whether the tool reduces time and unit errors while finding an acceptable alternative. For suppliers, test whether analysts can identify and explain a useful product benchmark, then validate it with current internal and market data. The present dataset contains product attributes and recorded retail offers; demand, wholesale terms, margins and inventory are future inputs to those decisions.
+\begin{center}
+\includegraphics[width=\linewidth]{assets/figures/price-nutrition.png}
+\end{center}
 
-\section{From evidence to an interactive decision workflow}
-\begin{table}[!ht]\centering\small
-\begin{tabularx}{\linewidth}{lXX}\toprule
-User task & Evidence and interface & Expected user benefit \\\midrule
-Understand a category & Whole-category price distribution and grade coverage & Calibrate a realistic unit budget \\
-Find candidates & Budget ceiling, nutrition grades, environmental grades, unknown-grade switch; linked plot and table & Reduce manual search effort \\
-Inspect a choice & Two distinct same-category products; composition and price context; lower-price candidates & Explain the specific trade-off \\
-Keep a shortlist & CSV download of the exact filtered rows & Revisit candidates and inspect provenance \\\bottomrule
-\end{tabularx}
-\caption{Business questions linked to implemented interface actions.}
-\end{table}
-The overview uses all products in the selected category. Explore uses a single filtered dataset for the count, scatterplot, table and export. The plot gives unknown environmental grades a separate row; the switch admits a missing grade only for its own dimension. Product selections stay fixed as budget or grade filters change, and the comparison reports whether each selected product still belongs to the shortlist.
+\begin{center}
+\includegraphics[width=\linewidth]{assets/figures/nutrient-correlations.png}
+\end{center}
 
-The revised interface uses bslib cards and a guided exploration workspace. Users can switch between environmental grade, nutrition score, sugar, saturated fat and fibre; hover to inspect a product; click to select it; or brush and zoom into a region. A live explanation panel answers how to read the chart, what pattern appears in the current filtered sample, and what comparison to make next. Search, sorting, pagination and price-evidence filters help organise the shortlist. The two-product page explains the price and composition differences in plain English. Zooming preserves the shortlist and clearly identifies the scope used by the interpretation.
+\subsection{Analysis of prices and environmental ratings}
+For the relationship between price and different environmental ratings we also drew box plots. On the environmental side, for customers concerned with the environment, there is a significant positive correlation between price and eco-friendliness for breakfast cereals and chocolate products, meaning spending more budget is generally worthwhile. The products with the highest eco-scores are only somewhat pricey overall, while in the market the most expensive products are often the ones with more pollution. Among the four types of products, none of the most expensive items reached the top eco rating, so a high price is not a reliable route to the best environmental grade.
 
-\subsection{Proposed validation with users}
-A small classroom pilot can ask users to find cereals below a stated EUR/kg ceiling, inspect a chocolate trade-off, and explain why a historical biscuit price gap needs a date check. Record task success, elapsed time, unit errors, and whether users inspect quote coverage. Use participant feedback to revise the interface before proposing retailer deployment.
+\begin{center}
+\includegraphics[width=\linewidth]{assets/figures/price-environment.png}
+\end{center}
 
-For a future operational pilot, collect current store availability and prices, test whether people can find acceptable substitutes, and compare task completion against their existing shopping process. Realised basket savings and commercial conversion would then be measurable outcomes. They have not been estimated from this exploratory sample.
+Finally, we also tried a heatmap, with environment and nutrition ratings as the horizontal and vertical axes and different price ranges represented by different colours, to analyse the overall correlation between price and the two ratings. The goal was to explore customer demand that cares about both low prices and product quality, and to identify unusual areas of high rating but low price in a visually intuitive way.
 
-\section{Robustness, scope and future work}
-Price sensitivity outputs compare products with at least two regular offers, annual subsets, discounted offers, repeated observations and an energy-based price. Including discounts changes 15 representative prices; retaining duplicate observations changes 15. The 100-kcal basis changes the juice nutrition association direction, so the main comparison remains in kg/L. Paired 2024--2025 prices are available for 193 products; their composition is retained in the analysis tables.
+\begin{center}
+\includegraphics[width=0.62\linewidth]{assets/figures/joint-heatmap.png}
+\end{center}
 
-The contribution-based French sample and the later product-information snapshot define the scope of the findings. Sparse grade groups, unknown fields, coarse grades and shared carbon references affect interpretation. Next steps are member review, classroom feedback, current-price validation and testing whether the proposed shortlist helps real decisions.
+\section{Dashboard design}
+After analysing the correlations and significance of several pieces of data, we believe that the main difficulty consumers face is having very limited knowledge about products, or even not knowing what alternative competitors are available for the products they want to buy. The main purpose of designing our dashboard is therefore to help consumers who have a general idea of what they want to purchase to better understand the products they are interested in and easily compare the items they usually buy with other options that meet their needs, in order to find the optimal choice. So the first step is to choose roughly what type of product to buy.
 
-\section{Reproduction and contribution record}
-From the repository root, run \texttt{scripts/run\_step4.ps1} to reconstruct corrected analysis data and the executed notebook. Run \texttt{scripts/build\_report.ps1} for this PDF, and \texttt{scripts/run\_shiny.ps1} for the local browser application. Alternative R installations can be selected with the scripts' \texttt{-RPrefix} argument. Runtime assets use local project-relative paths; application operation requires no live data API.
+After selecting the general category, we allow users to filter products on parameters like price, environmental rating and nutrition rating, or search directly by brand and product name. Finally, they can choose the product they want to use as a reference standard and then compare and get recommendations based on the chosen product in the following steps.
 
-The source report is \texttt{reports/report.tex}; generated numerical tables come from the executed Step 4 CSVs through \texttt{scripts/build\_report\_tables.py}. Full figures, sensitivity tables, hashes and session information remain in \texttt{outputs/step4/}. The original \texttt{frozen\_v1} input files are preserved. The application reads the corrected \texttt{step4\_v1\_1} data contract.
+\begin{center}
+\includegraphics[width=0.45\linewidth]{assets/figures/dashboard-category.png}
+\end{center}
 
-\textbf{Course submission status.} This is the business analysis deliverable. The team must still supply named member contributions, individual reflections and classroom review feedback when assembling the final course submission. AI assistance contributed code, report drafting and checks; members should review the computations, explanations and code before submission. No member roles or reflections are fabricated here.
+\begin{center}
+\includegraphics[width=0.85\linewidth]{assets/figures/dashboard-filters.png}
+\end{center}
 
-\textbf{Template and imagery.} Tau-class v2.6.0 by Guillermo Jimenez, CC BY 4.0, adapted from the user's local template collection. This document uses English, a single-column layout and a green business-report palette. Cover and industry-context photographs were generated with the built-in image tool as editorial illustrations. Prompts and provenance are saved in \texttt{reports/assets/provenance.json}.
+Once the user successfully picks their favourite product, we move on to the comparison stage. At this point, users can quickly filter other products that meet their key criteria using things like lower prices, higher nutrition ratings, product types and various filters.
 
+By clicking on each possible alternative product, users see detailed comparison data, including nutritional contents, rating scores, prices under different billing methods and packaging formats, and can choose the product that suits their needs better.
+
+\begin{center}
+\includegraphics[width=0.80\linewidth]{assets/figures/dashboard-compare.png}
+\end{center}
+
+\section{Discussion of limitations, ethical considerations, and future work}
+The current data mainly come from two European data statistics websites, which might not fully cover the situation in real offline supermarkets, and the testing results for food also lack stronger institutional backing, which might not be enough for consumers to trust our analysis results.
+
+On the ethical side, it is necessary to protect the privacy of users' searches in our system, and our servers should not store users' search records.
+
+To address these issues and the current limitations of the data, we plan to expand the range of parameters related to food in the future. The carbon emission parameter is too simplistic to represent a product's environmental value on its own: it should also include the production and consumption of hard-to-degrade materials such as plastics. In terms of food nutrition, we should expand the types of nutrients included in the nutrition score.
+
+\addcontentsline{toc}{section}{References}
 \begin{thebibliography}{9}\small
-\bibitem{masset2014} Masset, G., et al. (2014). Identifying sustainable foods: The relationship between environmental impact, nutritional quality, and prices of foods representative of the French diet. \textit{JAND, 114}, 862--869. \url{https://doi.org/10.1016/j.jand.2014.02.002}.
+\bibitem{masset2014} Masset, G., Soler, L.-G., Chang, Y., Vieux, F., \& Darmon, N. (2014). Identifying sustainable foods: The relationship between environmental impact, nutritional quality, and prices of foods representative of the French diet. \textit{Journal of the Academy of Nutrition and Dietetics, 114}, 862--869. \url{https://doi.org/10.1016/j.jand.2014.02.002}.
 \bibitem{masset2015} Masset, G., Vieux, F., \& Darmon, N. (2015). Which functional unit to identify sustainable foods? \textit{Public Health Nutrition, 18}, 2488--2497. \url{https://doi.org/10.1017/S1368980015000579}.
 \bibitem{hoenink2024} Hoenink, J. C., et al. (2024). Changes in UK price disparities between healthy and less healthy foods over 10 years. \textit{Appetite, 197}, 107290. \url{https://doi.org/10.1016/j.appet.2024.107290}.
 \bibitem{martinez2025} Martinez, E. M., et al. (2025). Retail prices, environmental footprints, and nutritional profiles of commonly sold retail food items in 181 countries. \textit{AJCN, 122}, 1265--1274. \url{https://doi.org/10.1016/j.ajcnut.2025.08.002}.
@@ -214,5 +236,12 @@ The source report is \texttt{reports/report.tex}; generated numerical tables com
 \bibitem{desiderio2026} Desiderio, A., et al. (2026). Mapping regional disparities in discounted grocery products. \textit{npj Science of Food, 10}, 112. \url{https://doi.org/10.1038/s41538-026-00764-0}.
 \bibitem{bai2025} Bai, Y., et al. (2025). Environmental impacts and monetary costs of healthy diets worldwide. \textit{Nature Food, 6}, 1176--1185. \url{https://doi.org/10.1038/s43016-025-01270-4}.
 \end{thebibliography}
-\noindent\textbf{Data and methods sources.} Open Prices, fixed revision \nolinkurl{3d4e029340f3a5128f84913ab1ee5197399518c2}, \url{https://huggingface.co/datasets/openfoodfacts/open-prices}; Open Food Facts, \url{https://world.openfoodfacts.org}; environmental grade order, \url{https://openfoodfacts.github.io/openfoodfacts-server/dev/ref-perl-pod/ProductOpener/Attributes.html}. Full request, licence and source manifests are retained in the project data documentation. Literature reading coverage is recorded in the existing review: Masset (2014) and Bai (2025) were abstract-level inputs.
+
+\newcommand{\reflectperson}[2]{%
+  \par\vspace{1mm}\noindent
+  \raisebox{-0.42\height}{\includegraphics[width=13mm]{assets/avatars/#1.png}}\hspace{3.2mm}{\LARGE\sffamily\bfseries #2}\par
+  \vspace{2.5mm}%
+}
+\appendix
+\input{reflections}
 \end{document}

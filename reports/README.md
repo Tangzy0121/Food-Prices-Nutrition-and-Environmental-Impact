@@ -1,6 +1,6 @@
 # Business analytics report (English)
 
-`report.tex` turns the executed EDA into an English business report: executive brief, data and questions, findings, a reproducible candidate pair, decision workflow, proposed business validation, scope, reproduction and references.
+`report.tex` turns the executed EDA into an English business report: cover, executive summary, industry context and research questions, literature synthesis, exploratory data analysis, dashboard design, limitations and future work, references, and the individual reflections in the appendix. The wording and section order follow the team's current report (the PDF the group circulated on 29 November 2026); the Tau-class layout is unchanged.
 
 ```powershell
 ./scripts/run_step4.ps1
