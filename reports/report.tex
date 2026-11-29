@@ -5,6 +5,8 @@
 \usepackage{tabularx}
 \usepackage{needspace}
 \geometry{margin=18mm,bottom=20mm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
 \setlength{\emergencystretch}{3em}
 \raggedbottom
 \setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
@@ -24,6 +26,31 @@
 \renewcommand{\textfraction}{.12}
 \renewcommand{\floatpagefraction}{.75}
 \definecolor{taucolor}{HTML}{245D4B}
+% one footer on every page: same left text, same right text, page of total
+\newcommand{\reportfooterleft}{\footerfont France / 2024--2025 prices}
+\newcommand{\reportfooterright}{\footerfont Business analytics\hspace{10pt}{\bfseries 5 November 2026}\hspace{10pt}Food choices\hspace{10pt}{\bfseries\thepage/\pageref{LastPage}}}
+\fancypagestyle{reportstyle}{%
+  \fancyhf{}%
+  \fancyfoot[L]{\reportfooterleft}%
+  \fancyfoot[R]{\reportfooterright}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+\fancypagestyle{firststyle}{%
+  \fancyhf{}%
+  \fancyfoot[L]{\reportfooterleft}%
+  \fancyfoot[R]{\reportfooterright}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[L]{\reportfooterleft}%
+  \fancyfoot[R]{\reportfooterright}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+\pagestyle{reportstyle}
 \hypersetup{pdftitle={Food choices: value within reach},pdfauthor={Food Prices, Nutrition and Environmental Impact project}}
 \doctype{Business analytics report}
 \title{Food choices: value within reach}
@@ -72,24 +99,23 @@
 \setcounter{page}{1}
 \maketitle\thispagestyle{firststyle}
 \clearpage
-\thispagestyle{empty}
 \definecolor{teamink}{HTML}{1B2430}
 \definecolor{teammuted}{HTML}{5C6B73}
 \newcommand{\leadcard}[3]{%
-  \begin{minipage}[c]{82mm}
-    \includegraphics[width=22mm]{assets/avatars/#1.png}\hspace{3mm}%
+  \parbox[t][24mm][t]{84mm}{%
+    \begin{minipage}[c]{22mm}\includegraphics[width=22mm,height=22mm]{assets/avatars/#1.png}\end{minipage}\hspace{3mm}%
     \begin{minipage}[c]{56mm}\raggedright
       {\sffamily\bfseries\large\color{teamink} #2}\\[1.2mm]
       {\sffamily\small\color{teammuted} #3}
-    \end{minipage}
-  \end{minipage}%
+    \end{minipage}}%
 }
 \vspace*{4mm}
 {\fontsize{28}{32}\selectfont\sffamily\bfseries\color{taucolor} Group member contributions\par}
 \vspace{3mm}
 {\large\sffamily\color{teammuted} Everyone joined every part. One member led each part.\par}
 \vspace{6mm}
-\begin{center}\small
+\begin{table}[H]\centering\small
+\caption{Group member contributions. Every member joined every part; one member led each part.}
 \begin{tabular}{@{}l p{96mm}@{}}
 \toprule
 Leading author & Part \\
@@ -101,23 +127,19 @@ Liu Weidong & Presentation slide design \\
 Zeng Cheng & Topic selection, data collection and presentation script \\
 \bottomrule
 \end{tabular}
+\end{table}
+\vspace{6mm}
+\begin{center}
+\begin{tabular}{@{}p{84mm}p{84mm}@{}}
+\leadcard{tang-zhengyu}{Tang Zhengyu}{Exploratory data analysis} &
+\leadcard{chen-haozhe}{Chen Haozhe}{Data cleaning and dashboard styling} \\ \noalign{\vspace{8mm}}
+\leadcard{zheng-bowen}{Zheng Bowen}{Shiny dashboard development} &
+\leadcard{liu-weidong}{Liu Weidong}{Presentation slide design} \\ \noalign{\vspace{8mm}}
+\leadcard{zeng-cheng}{Zeng Cheng}{Topic selection, data collection and presentation script} & \\
+\end{tabular}
 \end{center}
-\vspace{10mm}
-\noindent
-\leadcard{tang-zhengyu}{Tang Zhengyu}{Exploratory data analysis}
-\hspace{6mm}
-\leadcard{chen-haozhe}{Chen Haozhe}{Data cleaning and dashboard styling}
-\vspace{11mm}
-\noindent
-\leadcard{zheng-bowen}{Zheng Bowen}{Shiny dashboard development}
-\hspace{6mm}
-\leadcard{liu-weidong}{Liu Weidong}{Presentation slide design}
-\vspace{11mm}
-\noindent
-\leadcard{zeng-cheng}{Zeng Cheng}{Topic selection, data collection and presentation script}
 \clearpage
 \tableofcontents
-\thispagestyle{empty}
 \clearpage
 
 \section{Industry context and research questions}
@@ -163,60 +185,69 @@ Open Prices, fixed revision 3d4e029340f3a5128f84913ab1ee5197399518c2, \url{https
 \subsection{Data cleaning and integration}
 During the EDA process, we first compiled and did a basic cleanup of the various downloaded data in Excel. By using information like nationality and the year of the data, we quickly removed about two-thirds of the data, and then did further cleaning based on parameters like product categories. As shown in the figure, we quickly reduced 330,000 rows of data down to 3,000. In the end, we randomly selected 150 valid entries from each of four product categories, totalling 600 pieces of data for our study. On this basis, we assigned corresponding nutrition and environmental rating parameters based on the nutritional content, nutrition scores and carbon emissions in the source data, making it easier for our subsequent research. In the end, we retained the five parameters shown in the figure.
 
-\begin{center}
+\begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{assets/figures/pipeline-flow.png}
-\end{center}
+\caption{From the price snapshot to the analysis sample. French euro-denominated quotes from 2024--2025 are reduced from 337,631 rows to the 600 sampled products.}
+\end{figure}
 
-\begin{center}
+\begin{figure}[H]\centering
 \includegraphics[width=0.95\linewidth]{assets/figures/validate-inputs.png}
-\end{center}
+\caption{The retained fields and the package-size checks on the 600 sampled products. Products that fail a check keep an exclusion reason instead of being deleted.}
+\end{figure}
 
 \subsection{Price and nutrition level analysis}
 After finishing the data filtering, we first made box plots to look at the possible correlation between price and nutrition, and added charts showing the correlation and significance. From the charts, some outliers stand out against the centre of the box plots, and the relationship between price and nutrition levels is not the one a shopper would expect.
 
 Looking at the box plot distributions, fruit juice has no product in the highest health grade and biscuits have only one, and there is a noticeable price inversion. The highest-nutrition products are very expensive, while the median price of A-grade products is even lower than that of B-grade products. We suspect this might be due to the lemon market theory: consumers are only willing to pay a premium for the widely recognized best products, while they only pay an average price for other products, causing second-tier products without reputation to be cheaper than third-tier products with better marketing. This counterintuitive situation could provide useful insights for consumers planning their product purchases.
 
-\begin{center}
+\begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{assets/figures/price-nutrition.png}
-\end{center}
+\caption{Historical unit price by Nutri-Score grade. The count under each grade is the number of products in that cell.}
+\end{figure}
 
-\begin{center}
+\begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{assets/figures/nutrient-correlations.png}
-\end{center}
+\caption{Spearman correlations between unit price and the nutrition score, sugars, saturated fat and fibre. Each cell uses its own available sample.}
+\end{figure}
 
 \subsection{Analysis of prices and environmental ratings}
 For the relationship between price and different environmental ratings we also drew box plots. On the environmental side, for customers concerned with the environment, there is a significant positive correlation between price and eco-friendliness for breakfast cereals and chocolate products, meaning spending more budget is generally worthwhile. The products with the highest eco-scores are only somewhat pricey overall, while in the market the most expensive products are often the ones with more pollution. Among the four types of products, none of the most expensive items reached the top eco rating, so a high price is not a reliable route to the best environmental grade.
 
-\begin{center}
+\begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{assets/figures/price-environment.png}
-\end{center}
+\caption{Historical unit price by environmental grade, with the restored F grades included.}
+\end{figure}
 
 Finally, we also tried a heatmap, with environment and nutrition ratings as the horizontal and vertical axes and different price ranges represented by different colours, to analyse the overall correlation between price and the two ratings. The goal was to explore customer demand that cares about both low prices and product quality, and to identify unusual areas of high rating but low price in a visually intuitive way.
 
-\begin{center}
+\begin{figure}[H]\centering
 \includegraphics[width=0.62\linewidth]{assets/figures/joint-heatmap.png}
-\end{center}
+\caption{Nutrition grade by environmental grade. The colour compares the cell median price with the category median, so a high grade at a low relative price is visible.}
+\end{figure}
 
 \section{Dashboard design}
 After analysing the correlations and significance of several pieces of data, we believe that the main difficulty consumers face is having very limited knowledge about products, or even not knowing what alternative competitors are available for the products they want to buy. The main purpose of designing our dashboard is therefore to help consumers who have a general idea of what they want to purchase to better understand the products they are interested in and easily compare the items they usually buy with other options that meet their needs, in order to find the optimal choice. So the first step is to choose roughly what type of product to buy.
 
 After selecting the general category, we allow users to filter products on parameters like price, environmental rating and nutrition rating, or search directly by brand and product name. Finally, they can choose the product they want to use as a reference standard and then compare and get recommendations based on the chosen product in the following steps.
 
-\begin{center}
+\begin{figure}[H]\centering
 \includegraphics[width=0.45\linewidth]{assets/figures/dashboard-category.png}
-\end{center}
+\caption{First step of the dashboard: choose the food category before any comparison.}
+\end{figure}
 
-\begin{center}
+\begin{figure}[H]\centering
 \includegraphics[width=0.85\linewidth]{assets/figures/dashboard-filters.png}
-\end{center}
+\caption{Product list after the grade and price-evidence filters, with the reference product selected on the right.}
+\end{figure}
 
 Once the user successfully picks their favourite product, we move on to the comparison stage. At this point, users can quickly filter other products that meet their key criteria using things like lower prices, higher nutrition ratings, product types and various filters.
 
 By clicking on each possible alternative product, users see detailed comparison data, including nutritional contents, rating scores, prices under different billing methods and packaging formats, and can choose the product that suits their needs better.
 
-\begin{center}
+\begin{figure}[H]\centering
 \includegraphics[width=0.80\linewidth]{assets/figures/dashboard-compare.png}
-\end{center}
+\caption{Comparison stage: same-food-type alternatives with a lower unit price and grades at least as good on both dimensions.}
+\end{figure}
 
 \section{Discussion of limitations, ethical considerations, and future work}
 The current data mainly come from two European data statistics websites, which might not fully cover the situation in real offline supermarkets, and the testing results for food also lack stronger institutional backing, which might not be enough for consumers to trust our analysis results.
